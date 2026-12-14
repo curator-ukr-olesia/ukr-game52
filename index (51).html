@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Хроматор: тренажер «Прикметник»</title>
+<meta name="claude:search" content="Ігровий навчальний тренажер з української мови на тему «Прикметник» для підготовки до НМТ. Учень мандрує мапою островів, читає теорію, розв’язує тести, практичні завдання, шукає помилки й редагує речення, отримуючи кристали, звання та значки. Яскрава морська мапа з островами, що повертають кольори.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f2f8f7,#08191e);--card:light-dark(#ffffff,#102b33);--ink:light-dark(#0f262c,#e6f2f1);--mute:light-dark(#4d6a70,#9db9bd);--line:light-dark(#d5e6e4,#1f4450);--sea:#0d5868;--sea2:#083f4b;--sand:#ffdf9e;--coral:#ff5a36;--ok:light-dark(#11895a,#3fd18f);--bad:light-dark(#d6352a,#ff7a6e);--okbg:light-dark(#e3f7ee,#0f3a2b);--badbg:light-dark(#fde9e7,#3d1a18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Unbounded,Manrope,sans-serif;line-height:1.1;margin:0 0 .5em}
+button{font:inherit;cursor:pointer;color:inherit}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+.scroll{overflow-x:auto}table{border-collapse:collapse}html{scroll-padding-top:80px}
+.btn{border:0;border-radius:14px;padding:12px 20px;min-height:46px;font-weight:800;background:var(--coral);color:#fff;transition:transform .15s}.btn:hover{transform:translateY(-2px)}.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}.btn.soft{background:var(--line);color:var(--ink)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--sea2);color:#fff;box-shadow:0 2px 12px #0003}
+.top .wrap{display:flex;align-items:center;gap:12px;min-height:62px;flex-wrap:wrap;padding-block:6px}
+.logo{display:flex;align-items:center;gap:8px;font-family:Unbounded;font-weight:800;font-size:17px;color:#fff;text-decoration:none;margin-right:auto}
+.nav{display:flex;gap:4px}.nav a{color:#fff;text-decoration:none;padding:10px 12px;border-radius:10px;font-weight:700;font-size:15px}.nav a.on,.nav a:hover{background:#ffffff22}
+.pill{display:flex;align-items:center;gap:6px;background:#ffffff1a;border-radius:999px;padding:6px 12px;font-weight:800;font-size:15px;white-space:nowrap}
+@media(max-width:640px){.top .wrap{gap:6px}.nav{order:3;width:100%;justify-content:space-between}.nav a{flex:1;text-align:center;padding:8px 4px}.rankname{display:none}}
+</style>
+<header class="top"><div class="wrap">
+  <a class="logo" href="#map"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="#ffdf9e"/><path d="M15 2a13 13 0 0 1 13 13H15z" fill="#ff5a36"/><path d="M28 15a13 13 0 0 1-13 13V15z" fill="#3b82f6"/><path d="M15 28A13 13 0 0 1 2 15h13z" fill="#2fa84f"/><circle cx="15" cy="15" r="4" fill="#083f4b"/></svg>Хроматор</a>
+  <nav class="nav"><a href="#map" data-v="map">Мапа</a><a href="#theory" data-v="theory">Теорія</a><a href="#awards" data-v="awards">Нагороди</a></nav>
+  <span class="pill" title="Кристали ознак"><svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1l7 6-7 12L3 7z" fill="#7de3ff"/><path d="M3 7h14l-7 12z" fill="#36b5e0"/></svg><b id="xp">0</b></span>
+  <span class="pill"><span id="rankIco">🜂</span><span class="rankname" id="rankName">Учень-мандрівник</span></span>
+</div></header>
+
+<main>
+<!-- ================= MAP VIEW ================= -->
+<section id="v-map" class="view">
+<style>
+.hero{background:var(--sea);color:#fff;padding:34px 0 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px;align-items:center}
+.hero h1{font-size:clamp(30px,4.4vw,50px);color:#fff}
+.hero p{max-width:60ch;color:#e3f4f4}
+.hero .lead{font-size:18px}
+.villain{display:flex;gap:14px;align-items:center;background:#00000026;border-radius:18px;padding:12px 14px;margin:18px 0}
+.villain svg{flex:none}
+.cta{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 26px}
+.mapbox{position:relative}
+.mapbox svg{width:100%;height:auto;display:block}
+.isl{cursor:pointer;transition:filter .6s}
+.isl.gray{filter:grayscale(.75) brightness(.95)}
+.isl:hover .land,.isl:focus .land{transform:scale(1.05)}
+.land{transition:transform .25s;transform-box:fill-box;transform-origin:center}
+.isl text{font:700 26px Unbounded,sans-serif;fill:#fff;paint-order:stroke;stroke:#083f4b;stroke-width:6px}
+@media(max-width:860px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.isl text{font-size:34px}}
+</style>
+<div class="hero"><div class="wrap">
+  <div>
+    <h1>Поверни барви Країні Ознак</h1>
+    <p class="lead">Сірий Безбарвник викрав із країни всі прикметники. Тепер тут просто «небо», «море», «людина», і жодної ознаки: ні синього, ні глибокого, ні мудрої. Ти Хроматор, мандрівник, який уміє повертати ознаки.</p>
+    <div class="villain">
+      <svg width="78" height="78" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 62c-12 0-14-20 0-22-2-16 18-24 28-12 6-14 30-12 30 6 14 0 16 22 2 26 0 10-10 14-18 10-6 8-22 8-26 0-8 4-18 0-16-8z" fill="#9aa3a8"/><path d="M28 78l-3 12M46 82l-1 10M66 80l3 11" stroke="#9aa3a8" stroke-width="5" stroke-linecap="round"/><ellipse cx="40" cy="52" rx="7" ry="5" fill="#fff"/><ellipse cx="62" cy="52" rx="7" ry="5" fill="#fff"/><circle cx="42" cy="53" r="3" fill="#2a2f33"/><circle cx="64" cy="53" r="3" fill="#2a2f33"/><path d="M33 44l12 4M70 44l-12 4" stroke="#2a2f33" stroke-width="3" stroke-linecap="round"/><path d="M42 66q10 6 20 0" stroke="#2a2f33" stroke-width="3" fill="none" stroke-linecap="round"/></svg>
+      <p style="margin:0"><b>Безбарвник:</b> «Навіщо світу ознаки? Хай усе буде однакове». Розгадуй закляття островів: кожен пройдений острів знову заграє кольорами. Збирай кристали, здобувай звання і знищ Цитадель Безбарвника у фінальному бою, тренувальному тесті НМТ.</p>
+    </div>
+    <div class="cta"><a class="btn" href="#theory" style="text-decoration:none">Почати з теорії</a><button class="btn ghost" id="goFirst">Перший острів</button></div>
+  </div>
+  <div class="mapbox"><svg id="map" viewBox="0 0 1000 600" role="img" aria-label="Мапа островів Країни Ознак"></svg></div>
+</div></div>
+
+<style>
+.sec{padding:40px 0}
+.sec h2{font-size:clamp(24px,3vw,34px)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:16px}
+.icard{background:var(--card);border-radius:20px;padding:0;border:1px solid var(--line);overflow:hidden;display:flex;flex-direction:column;text-align:left}
+.icard .art{height:120px;display:grid;place-items:center;transition:filter .6s}
+.icard.gray .art{filter:grayscale(.75)}
+.icard .body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:6px;flex:1}
+.icard h3{font-size:17px;margin:0}
+.icard p{margin:0;color:var(--mute);font-size:15px}
+.icard .meta{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-weight:800}
+.stars{color:#f5a524;letter-spacing:2px;font-size:18px}.stars i{color:var(--line);font-style:normal}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.how div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+.how b{display:block;font-family:Unbounded;font-size:22px;color:var(--coral)}
+</style>
+<div class="sec"><div class="wrap">
+  <h2>Острови експедиції</h2>
+  <p style="color:var(--mute);max-width:70ch;margin-top:0">У кожному острові є тести у форматі НМТ, практичні завдання, пошук помилок і редагування. Для кожного завдання є підказка, а після відповіді ти побачиш пояснення.</p>
+  <div class="grid" id="cards"></div>
+</div></div>
+<div class="sec" style="padding-top:0"><div class="wrap">
+  <h2>Як нараховують кристали</h2>
+  <div class="how">
+    <div><b>+10</b>за правильну відповідь без підказки (у Цитаделі +20)</div>
+    <div><b>+5</b>за правильну відповідь, якщо ти брав підказку</div>
+    <div><b>+15</b>бонус за кожні 5 правильних відповідей поспіль</div>
+    <div><b>★★★</b>зірки острова: від 50%, 75% і 90% правильних відповідей</div>
+  </div>
+</div></div>
+</section>
+
+<!-- ================= THEORY VIEW ================= -->
+<section id="v-theory" class="view" hidden>
+<style>
+.thead{background:#2fa84f;background:var(--sea);color:#fff;padding:30px 0 22px}
+.thead h1{font-size:clamp(28px,4vw,44px);color:#fff}
+.tabs{display:flex;gap:8px;padding:12px 0;white-space:nowrap}
+.tabs a{flex:none;background:#ffffff1f;color:#fff;text-decoration:none;padding:9px 14px;border-radius:999px;font-weight:700;font-size:14px}
+@media(min-width:900px){.tabwrap{position:sticky;top:62px;z-index:5;background:var(--sea)}}
+.tc{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px clamp(16px,3vw,32px);margin:22px 0}
+.tc h2{font-size:clamp(21px,2.6vw,28px);display:flex;gap:12px;align-items:center}
+.tc h2 svg{flex:none}
+.tc h3{font-size:17px;margin-top:1.2em}
+.tc p,.tc li{max-width:75ch}
+.def{font-size:18px;border-left:6px solid var(--coral);padding:6px 14px;background:light-dark(#fff3ef,#2d1d19);border-radius:0 12px 12px 0}
+.trap{background:light-dark(#fff6dd,#2c2510);border:2px dashed #f5a524;border-radius:14px;padding:12px 16px;margin:14px 0}
+.trap b:first-child{color:light-dark(#9a5b00,#ffc861)}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px}
+.gcard{border-radius:16px;padding:14px 16px;color:#10272e}
+.gcard h3{margin:0 0 6px;font-size:16px}
+.gcard p{margin:0;font-size:15px}
+.tc table{width:100%;font-size:15px;margin:10px 0}
+.tc th,.tc td{border:1px solid var(--line);padding:7px 9px;text-align:left;vertical-align:top}
+.tc th{background:light-dark(#e8f3f2,#173a44)}
+mark{background:light-dark(#ffe08a,#6b5310);color:inherit;padding:0 2px;border-radius:3px}
+.ex{color:var(--mute);font-style:italic}
+.wrong{color:var(--bad);text-decoration:line-through}
+.right{color:var(--ok);font-weight:700}
+.links a{color:var(--coral);font-weight:700}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+</style>
+<div class="thead"><div class="wrap"><h1>Бібліотека Хроматора</h1><p style="margin:0;color:#dff2f2;max-width:65ch">Шість сувоїв теорії. Прочитай усі, щоб отримати значок «Теоретик». Блоки «Пастка НМТ» показують, де найчастіше помиляються.</p></div></div>
+<div class="tabwrap"><div class="wrap"><div class="tabs scroll">
+  <a href="#t1" data-t>Що таке прикметник</a><a href="#t2" data-t>Групи за значенням</a><a href="#t3" data-t>Ступені порівняння</a><a href="#t4" data-t>Присвійні</a><a href="#t5" data-t>Тверда і м’яка група</a><a href="#t6" data-t>Правопис</a>
+</div></div></div>
+<div class="wrap">
+
+<article class="tc" id="t1" data-seen="t1">
+<h2><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#f5a524"/><path d="M9 20q11-12 22 0-11 12-22 0z" fill="#fff"/><circle cx="20" cy="20" r="5" fill="#083f4b"/></svg>Прикметник як частина мови</h2>
+<p class="def"><b>Прикметник</b> — самостійна частина мови, що виражає ознаку предмета й відповідає на питання <b>який? чий?</b> (зелений, мудрий, сміливий).</p>
+<p>Прикметники називають ознаки запаху (п’янкий), кольору (білий), віку (давній), розміру (величезний), матеріалу (дерев’яний), якості (гнучкий), належності (сестрин), простору (далекий), часу (вчорашній), внутрішні властивості (щедрий), зовнішні прикмети (смаглявий), ставлення до місця (міський).</p>
+<h3>Граматичні ознаки</h3>
+<ul>
+<li>Змінюється за <b>родами, числами й відмінками</b> і завжди узгоджується з іменником: <span class="ex">зимового ранку, зимовою дорогою</span>.</li>
+<li>У множині рід прикметника <b>не визначаємо</b>.</li>
+<li>Початкова форма: <b>чоловічий рід, називний відмінок, однина</b> (синій, дружній).</li>
+</ul>
+<h3>Синтаксична роль</h3>
+<p>Найчастіше прикметник є <b>означенням</b>: <span class="ex">Над лісом раптом запанувала <u>абсолютна</u> тиша.</span> Рідше він стає <b>іменною частиною складеного присудка</b>: <span class="ex">Яка <u>важка</u> у вічності хода! Сьогодні день <u>сонячний</u>.</span></p>
+<div class="trap"><b>Пастка НМТ.</b> Прикметник може перейти в іменник: <span class="ex"><u>Черговий</u> відчинив вікна</span> (хто? — іменник), але <span class="ex"><u>черговий</u> звіт</span> (який? — прикметник). Так само «вчений», «вітальня», «ведмежа». Питання ставимо від слова в реченні.</div>
+</article>
+
+<article class="tc" id="t2" data-seen="t2">
+<h2><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#ff5a36"/><circle cx="13" cy="16" r="4" fill="#fff"/><circle cx="24" cy="12" r="4" fill="#ffdf9e"/><circle cx="28" cy="23" r="4" fill="#7de3ff"/><circle cx="17" cy="27" r="4" fill="#9ef0b3"/></svg>Групи прикметників за значенням</h2>
+<div class="cols">
+  <div class="gcard" style="background:#ffd27a"><h3>Якісні · який?</h3><p>Ознаки, які сприймаємо органами чуття: білий, холодний, голосний, солодкий. Мають антоніми (свіжий — черствий) і <b>утворюють ступені порівняння</b>: білий — біліший — найбіліший.</p></div>
+  <div class="gcard" style="background:#9fd8ff"><h3>Відносні · який?</h3><p>Ознака через відношення до іншого предмета, дії, місця чи часу: туманний ранок, земляний вал, дерев’яний стіл, вчорашній день. Ступенів порівняння не мають.</p></div>
+  <div class="gcard" style="background:#a8ecb9"><h3>Присвійні · чий?</h3><p>Належність людині або тварині: мамина казка, Сергієва шапка, собача буда.</p></div>
+</div>
+<h3>Перехідні групи: значення залежить від контексту</h3>
+<table class="stack"><thead><tr><th>Перехід</th><th>Що відбувається</th><th>Приклади</th></tr></thead><tbody>
+<tr><td>Якісно-відносні</td><td>якісний ужито як термін, у значенні відносного</td><td>кислі ґрунти, біла раса</td></tr>
+<tr><td>Відносно-якісні</td><td>відносний набуває переносного значення якості</td><td>шоколадна засмага, золоті руки, залізна воля</td></tr>
+<tr><td>Присвійно-відносні</td><td>«зроблений з…», а не «належить…»</td><td>лисяча шуба, вовчі рукавиці</td></tr>
+<tr><td>Присвійно-якісні</td><td>переносне значення, часто у фразеологізмах</td><td>лисячий характер, вовчий апетит, лебедина пісня, ахіллесова п’ята</td></tr>
+</tbody></table>
+<div class="trap"><b>Пастка НМТ.</b> «Золотий перстень» — відносний (з чого?), а «золоте серце» — якісний (переносне значення). Завжди дивися на словосполучення, а не на слово окремо.</div>
+</article>
+
+<article class="tc" id="t3" data-seen="t3">
+<h2><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#e8452c"/><path d="M9 29h7v-6h7v-6h7v12z" fill="#fff"/></svg>Ступені порівняння прикметників</h2>
+<p>Ступені порівняння утворюють лише <b>якісні</b> прикметники.</p>
+<div class="scroll"><table><thead><tr><th rowspan="2">Звичайний</th><th colspan="2">Вищий ступінь</th><th colspan="2">Найвищий ступінь</th></tr><tr><th>Проста форма</th><th>Складена форма</th><th>Проста форма</th><th>Складена форма</th></tr></thead>
+<tbody><tr><td></td><td>основа + <b>-іш-, -ш-</b></td><td><b>більш, менш</b> + звичайний</td><td><b>най-</b> + вищий ступінь (<b>що-, як-</b> підсилюють)</td><td><b>найбільш, найменш</b> + звичайний</td></tr>
+<tr><td>веселий</td><td>весел<mark>іш</mark>ий</td><td>більш веселий</td><td><mark>най</mark>веселіший, <mark>якнай</mark>веселіший</td><td>найбільш веселий</td></tr></tbody></table></div>
+<h3>Зміни в основі перед -ш-</h3>
+<ul>
+<li>Суфікси <b>-к-, -ок-, -ек-</b> випадають: солодкий — <b>солодший</b>, короткий — коротший, тонкий — тонший, широкий — ширший, глибокий — глибший, далекий — дальший.</li>
+<li><b>г, з, ж + ш → жч</b> (сім слів): важкий — <b>важчий</b>, тяжкий — тяжчий, близький — ближчий, низький — нижчий, вузький — вужчий, дужий — дужчий, дорогий — дорожчий.</li>
+<li>Без змін лише два: легкий — <b>легший</b>, довгий — <b>довший</b>.</li>
+<li><b>с + ш → щ</b> (три слова): високий — <b>вищий</b>, товстий — товщий (і товстіший), красивий — кращий.</li>
+<li>Від іншої основи: добрий, хороший, гарний — <b>кращий, ліпший</b>; поганий — <b>гірший</b>; великий — <b>більший</b>; малий — <b>менший</b>.</li>
+</ul>
+<h3>Паралельні форми з різним значенням</h3>
+<table class="stack"><thead><tr><th>Форма з -іш-</th><th>Форма з -ш-</th></tr></thead><tbody>
+<tr><td>старіший (за віком)</td><td>старший (за становищем, званням; також за віком у родині)</td></tr>
+<tr><td>багатіший (лише про матеріальні цінності)</td><td>багатший (і про зміст)</td></tr>
+<tr><td>здоровіший (за станом здоров’я і за розміром)</td><td>здоровший (за станом здоров’я)</td></tr>
+<tr><td>товстіший (лише про осіб)</td><td>товщий (і про предмети)</td></tr>
+</tbody></table>
+<h3>Не мають ступенів порівняння</h3>
+<ul>
+<li>абсолютні ознаки: мертвий, босий, повний, рівний, лисий;</li>
+<li>масті коней: вороний, чалий, гнідий;</li>
+<li>кольори від назв предметів: бузковий, бордовий;</li>
+<li>складні назви кольорів і смаків: світло-зелений, гірко-солоний;</li>
+<li>прикметники з префіксами чи суфіксами міри: премудрий, холоднуватий, здоровенний, кругленький, прекрасний.</li>
+</ul>
+<h3>Типові помилки</h3>
+<table class="stack"><thead><tr><th>Неправильно</th><th>Правильно</th></tr></thead><tbody>
+<tr><td class="wrong">більш солодший, найбільш дорожчий</td><td class="right">солодший / більш солодкий; найдорожчий / найбільш дорогий</td></tr>
+<tr><td class="wrong">самий добрий, самий високий</td><td class="right">найдобріший, найвищий</td></tr>
+<tr><td class="wrong">найпрекрасніший, найрівніший, повніший</td><td class="right">прекрасний, рівний, повний (не порівнюємо)</td></tr>
+<tr><td class="wrong">вищий брата, добріший нього</td><td class="right">вищий за брата, вищий від брата, вищий, ніж брат; добріший за нього</td></tr>
+<tr><td class="wrong">щонайкороткий</td><td class="right">щонайкоротший (що-, як- додаємо лише до форми з най-)</td></tr>
+</tbody></table>
+<div class="trap"><b>Пастка НМТ.</b> Не змішуй дві форми: <span class="wrong">більш гарячіший</span>, <span class="wrong">найбільш вимогливіша</span>. Або проста форма (гарячіший), або складена (більш гарячий).</div>
+</article>
+
+<article class="tc" id="t4" data-seen="t4">
+<h2><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#2fa84f"/><path d="M20 7l9 13h-5l6 9H10l6-9h-5z" fill="#fff"/><rect x="18" y="29" width="4" height="5" fill="#fff"/></svg>Присвійні прикметники</h2>
+<table class="stack"><thead><tr><th>Від чого</th><th>Суфікс</th><th>Приклади</th></tr></thead><tbody>
+<tr><td>Іменники І відміни на -а, -я (чол. і жін. роду)</td><td><b>-ин-, -їн-</b></td><td>сестра — сестрин, Микола — Миколин, Марія — Маріїн, Таня — Танин. <b>Але:</b> суддя — суддів, Ілля — Іллів</td></tr>
+<tr><td>Те саме з основою на г, к, х</td><td>чергування <b>г→ж, к→ч, х→ш</b></td><td>Ольга — Ольжин, тітка — тітчин, свекруха — свекрушин</td></tr>
+<tr><td>Іменники ІІ відміни чол. роду (на приголосний, -о)</td><td><b>-ів- (-їв-)</b>; у непрямих: -ов-, -ев-, -єв-</td><td>син — синів, синова; Сергій — Сергіїв, Сергієва; лікар — лікарів, лікарева; Андрій — Андріїв, Андрієва</td></tr>
+<tr><td>Назви тварин і птахів</td><td><b>-ів-, -ин-, -ач- (-яч-)</b></td><td>лев — левів; ластівка — ластівчин(ий); лис — лисячий</td></tr>
+</tbody></table>
+<div class="trap"><b>Пастка НМТ.</b> Після м’якого приголосного основи пишемо <b>-ин-</b>, а не «-ін-»: <span class="right">Танин, Галин, Настин, бабусин</span> (<span class="wrong">Танін, бабусін</span>). <b>-їн-</b> пишемо лише після голосного: <span class="right">Маріїн, Софіїн, Зоїн</span>.</div>
+<p>Присвійні прикметники на <b>-ів (-їв), -ин (-їн)</b>, утворені від імен і прізвищ, пишемо <b>з великої</b> літери: Шевченкові вірші, Марійчина хустка. Прикметники з <b>-ськ-</b> пишемо з малої: шевченківські традиції (крім назв: Шевченківська премія).</p>
+</article>
+
+<article class="tc" id="t5" data-seen="t5">
+<h2><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#3b82f6"/><path d="M7 17q4-5 8 0t8 0 8 0M7 25q4-5 8 0t8 0 8 0" stroke="#fff" stroke-width="3" fill="none" stroke-linecap="round"/></svg>Тверда, м’яка група і відмінювання</h2>
+<div class="cols">
+  <div class="gcard" style="background:#ffd27a"><h3>Тверда група · -ий</h3><p>Основа на твердий приголосний: продажний, заможний, попутний, природний, зворотний, дружний, потужний. Сюди ж присвійні на -ів, -ин: братів, сестрин.</p></div>
+  <div class="gcard" style="background:#9fd8ff"><h3>М’яка група · -ій, -їй</h3><p>Основа на м’який приголосний або й: синій, крайній, усесвітній, ранній, дружній, тутешній, самобутній, безкраїй.</p></div>
+  <div class="gcard" style="background:#ffc4d6"><h3>Окремий зразок · -лиций</h3><p>білолиций, круглолиций, смагляволиций: ні твердої, ні м’якої групи.</p></div>
+</div>
+<div class="trap"><b>Пастка НМТ.</b> Прикметники від прислівників і назв часу та місця на <b>-ній, -шній</b> майже завжди м’якої групи: вечірній, зовнішній, завтрашній, колишній, теперішній, суботній, дорожній. А на <b>-ний</b> від іменників частіше тверда: природний, туманний. Пара із різним значенням: <b>дружний</b> (згуртований) і <b>дружній</b> (приязний).</div>
+<h3>Тверда група</h3>
+<div class="scroll"><table><thead><tr><th>Відм.</th><th>Чол. рід</th><th>Жін. рід</th><th>Сер. рід</th><th>Множина</th></tr></thead><tbody>
+<tr><td>Н.</td><td>добрий</td><td>добра</td><td>добре</td><td>добрі</td></tr><tr><td>Р.</td><td>доброго</td><td>доброї</td><td>доброго</td><td>добрих</td></tr><tr><td>Д.</td><td>доброму</td><td>добрій</td><td>доброму</td><td>добрим</td></tr><tr><td>Зн.</td><td>доброго (добрий)</td><td>добру</td><td>добре</td><td>добрі (добрих)</td></tr><tr><td>Ор.</td><td>добрим</td><td>доброю</td><td>добрим</td><td>добрими</td></tr><tr><td>М.</td><td>на доброму (добрім)</td><td>на добрій</td><td>на доброму (добрім)</td><td>на добрих</td></tr></tbody></table></div>
+<h3>М’яка група</h3>
+<div class="scroll"><table><thead><tr><th>Відм.</th><th>Чол. рід</th><th>Жін. рід</th><th>Сер. рід</th><th>Множина</th></tr></thead><tbody>
+<tr><td>Н.</td><td>літній</td><td>літня</td><td>літнє</td><td>літні</td></tr><tr><td>Р.</td><td>літнього</td><td>літньої</td><td>літнього</td><td>літніх</td></tr><tr><td>Д.</td><td>літньому</td><td>літній</td><td>літньому</td><td>літнім</td></tr><tr><td>Зн.</td><td>літній (літнього)</td><td>літню</td><td>літнє</td><td>літні (літніх)</td></tr><tr><td>Ор.</td><td>літнім</td><td>літньою</td><td>літнім</td><td>літніми</td></tr><tr><td>М.</td><td>на літньому (літнім)</td><td>на літній</td><td>на літньому (літнім)</td><td>на літніх</td></tr></tbody></table></div>
+<p>Основа на <b>-й</b>: <b>безкраїй</b> — безкрайого, безкрайому, безкраїм, на безкрайому (безкраїм); безкрая, безкрайої, безкраїй, безкраю, безкрайою; множина безкраї, безкраїх, безкраїм, безкраїми.</p>
+<h3>Прикметники на -лиций</h3>
+<div class="scroll"><table><thead><tr><th>Відм.</th><th>Чол. рід</th><th>Жін. рід</th><th>Сер. рід</th><th>Множина</th></tr></thead><tbody>
+<tr><td>Н.</td><td>круглолиций</td><td>круглолиця</td><td>круглолице</td><td>круглолиці</td></tr><tr><td>Р.</td><td>круглолицього</td><td>круглолицьої</td><td>круглолицього</td><td>круглолицих</td></tr><tr><td>Д.</td><td>круглолицьому</td><td>круглолицій</td><td>круглолицьому</td><td>круглолицим</td></tr><tr><td>Зн.</td><td>круглолиций (круглолицього)</td><td>круглолицю</td><td>круглолице</td><td>круглолиці (круглолицих)</td></tr><tr><td>Ор.</td><td>круглолицим</td><td>круглолицьою</td><td>круглолицим</td><td>круглолицими</td></tr><tr><td>М.</td><td>на круглолицьому (круглолицім)</td><td>на круглолицій</td><td>на круглолицьому (круглолицім)</td><td>на круглолицих</td></tr></tbody></table></div>
+</article>
+
+<article class="tc" id="t6" data-seen="t6">
+<h2><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="19" fill="#8b5cf6"/><path d="M28 8c-9 2-15 10-17 22l3-2c2-6 6-10 11-12-4 0-7 2-9 4 2-6 7-10 12-12z" fill="#fff"/></svg>Правопис прикметників</h2>
+<h3>Суфікси -ов-, -ев-, -єв-</h3>
+<table class="stack"><thead><tr><th>Після якого звука</th><th>Пишемо</th><th>Приклади</th></tr></thead><tbody>
+<tr><td>твердий приголосний</td><td><b>-ов-</b></td><td>дубовий, паперовий, кленовий</td></tr>
+<tr><td>м’який, шиплячий, ц — наголос на закінченні</td><td><b>-ов-, -ьов-</b></td><td>грошовий, ключовий, плечовий, польовий</td></tr>
+<tr><td>м’який, шиплячий, ц — наголос на основі</td><td><b>-ев-</b></td><td>грушевий, ситцевий, яблуневий, тополевий</td></tr>
+<tr><td>й (після голосного) — наголос на закінченні / на основі</td><td><b>-йов- / -єв-</b></td><td>бойовий, крайовий / алюмінієвий, гаєвий</td></tr>
+</tbody></table>
+<h3>Суфікси -ськ-, -цьк-, -зьк-</h3>
+<ul>
+<li><b>к, ч, ц + -ськ- → -цьк-</b>: козак — козацький, ткач — ткацький, Кременчук — кременчуцький;</li>
+<li><b>г, ж, з + -ськ- → -зьк-</b>: Прага — празький, Париж — паризький, Кавказ — кавказький;</li>
+<li><b>х, ш, с + -ськ- → -ськ-</b>: птах — птаський, чех — чеський, Черкаси — черкаський.</li>
+</ul>
+<h3>Складні прикметники: разом чи через дефіс</h3>
+<table class="stack"><thead><tr><th>Разом</th><th>Через дефіс</th></tr></thead><tbody>
+<tr><td>Частини підрядні, утворені від словосполучення: залізобетонний, сільськогосподарський, вічнозелений, високоосвічений, загальноосвітній, лівобережний, східноєвропейський</td><td>Частини рівноправні (можна вставити «і»): науково-технічний, суспільно-політичний, англо-український, червоно-жовтий; відтінки кольорів і смаків: темно-синій, світло-зелений, жовто-гарячий, кисло-солодкий; сторони світу: південно-західний</td></tr>
+</tbody></table>
+<h3>Велика чи мала літера</h3>
+<p><b>З великої</b>: присвійні на -ів, -їв, -ин, -їн від власних імен: Франкова драма, Ольжин зошит; прикметники у складі назв: Нобелівська премія. <b>З малої</b>: прикметники на -ськ-, -цьк- зі значенням «властивий комусь»: франківські традиції; прикметники у фразеологізмах: ахіллесова п’ята, прокрустове ложе.</p>
+<div class="trap"><b>Пастка НМТ.</b> «Природний», «зворотний», «заможний» — тверда група, тому <span class="wrong">природнього, зворотнього</span> — помилка; правильно <span class="right">природного, зворотного</span>.</div>
+</article>
+
+<article class="tc links">
+<h2>Корисні покликання від учителя</h2>
+<ul>
+<li><a href="https://learningapps.org/watch?v=p61iryaya22">Ступені порівняння прикметників (LearningApps)</a></li>
+<li><a href="https://learningapps.org/watch?v=pz7uknwyc22">Не можна утворювати ступінь порівняння</a></li>
+<li><a href="https://learningapps.org/watch?v=pm9a7rbik23">Редактор. Ступені порівняння</a></li>
+<li><a href="https://learningapps.org/watch?v=pedbi1dnv22">Утворити присвійні прикметники</a></li>
+<li><a href="https://learningapps.org/watch?v=p4m9ukpm224">Закінчення -ий, -ій, -їй</a></li>
+<li><a href="https://learningapps.org/watch?v=pf4zd3yda24">Знайдіть прикметники з помилками</a></li>
+<li><a href="https://www.youtube.com/watch?v=WLQfVU5wylo">Ступені порівняння: 5 правил для НМТ (відео)</a></li>
+<li><a href="https://zno.osvita.ua/ukrmova/tag-prikmetnik_1/">Тести НМТ «Прикметник» на zno.osvita.ua</a></li>
+</ul>
+<button class="btn" id="toMap2">До мапи островів</button>
+</article>
+</div>
+</section>
+
+<!-- ================= QUIZ VIEW ================= -->
+<section id="v-quiz" class="view" hidden>
+<style>
+.qhead{color:#fff;padding:22px 0 18px}
+.qhead .wrap{display:flex;gap:16px;align-items:center}
+.qhead h1{font-size:clamp(22px,3vw,32px);margin:0;color:#fff}
+.qhead .sub{opacity:.9;font-weight:700}
+.bar{height:10px;background:#ffffff40;border-radius:9px;overflow:hidden;margin-top:10px}
+.bar i{display:block;height:100%;background:#fff;border-radius:9px;transition:width .4s}
+.qwrap{max-width:820px;margin:0 auto;padding:22px 18px 60px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 10px 30px #0b2f3a14}
+.tag{display:inline-block;font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--line);margin-bottom:10px}
+.q{font-size:clamp(18px,2.2vw,21px);font-weight:700;margin:0 0 16px}
+.big{font-family:Unbounded;font-size:clamp(24px,4vw,34px);text-align:center;margin:8px 0 16px;color:var(--coral)}
+.sent{font-size:19px;background:var(--bg);border-radius:14px;padding:14px 16px;margin:0 0 16px}
+.sent mark{font-weight:800}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:12px 14px;min-height:50px;font-size:16px}
+.opt .l{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--sea);color:#fff;font-weight:800}
+.opt:hover:not(:disabled){border-color:var(--sea)}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}.opt.ok .l{background:var(--ok)}
+.opt.no{border-color:var(--bad);background:var(--badbg)}.opt.no .l{background:var(--bad)}
+.opt:disabled{cursor:default}
+.chips .opts{grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr))}
+.chips .opt{justify-content:center;font-weight:800}.chips .opt .l{display:none}
+.words{display:flex;flex-wrap:wrap;gap:8px}
+.w{border:2px solid var(--line);background:var(--bg);border-radius:12px;padding:9px 13px;min-height:44px;font-size:16px;font-weight:600}
+.w.sel{border-color:var(--sea);background:var(--sea);color:#fff}
+.w.hit{border-color:var(--ok);background:var(--okbg);color:inherit}
+.w.miss{border-color:#f5a524;border-style:dashed;color:inherit;background:light-dark(#fff6dd,#2c2510)}
+.w.false{border-color:var(--bad);background:var(--badbg);color:inherit;text-decoration:line-through}
+.inp{width:100%;font:inherit;font-size:18px;padding:13px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.hintbox{margin-top:14px;background:light-dark(#fff6dd,#2c2510);border-radius:14px;padding:12px 14px}
+.fb{margin-top:16px;border-radius:16px;padding:14px 16px}
+.fb.ok{background:var(--okbg)}.fb.no{background:var(--badbg)}
+.fb h3{font-size:17px;margin:0 0 6px}
+.fb.ok h3{color:var(--ok)}.fb.no h3{color:var(--bad)}
+.fb p{margin:.3em 0}
+.combo{font-weight:800;color:var(--coral)}
+.res{text-align:center}
+.res .score{font-family:Unbounded;font-size:56px;color:var(--coral);line-height:1}
+.res .stars{font-size:38px}
+</style>
+<div class="qhead" id="qhead"><div class="wrap"><div id="qicon"></div><div style="flex:1"><h1 id="qtitle"></h1><div class="sub" id="qsub"></div><div class="bar"><i id="qbar"></i></div></div></div></div>
+<div class="qwrap"><div class="qcard" id="qcard"></div>
+<p style="text-align:center"><button class="btn soft" id="quit">Повернутися на мапу</button></p></div>
+</section>
+
+<!-- ================= AWARDS VIEW ================= -->
+<section id="v-awards" class="view" hidden>
+<style>
+.ahead{background:#f5a524;color:#10272e;padding:30px 0}
+.ahead h1{font-size:clamp(28px,4vw,44px)}
+.ranks{display:grid;gap:8px;margin:18px 0}
+.rk{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr) auto;gap:12px;align-items:center;font-weight:700}
+.rk .t{height:14px;border-radius:9px;background:var(--line);overflow:hidden}
+.rk .t i{display:block;height:100%;background:var(--coral)}
+.rk.cur{color:var(--coral)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:14px}
+.bd{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;text-align:center}
+.bd svg{width:84px;height:84px}
+.bd.off svg{filter:grayscale(1);opacity:.35}
+.bd h3{font-size:15px;margin:8px 0 4px}
+.bd p{margin:0;font-size:14px;color:var(--mute)}
+@media(max-width:520px){.rk{grid-template-columns:minmax(0,1fr) auto}.rk .t{grid-column:1/-1;grid-row:2}}
+</style>
+<div class="ahead"><div class="wrap"><h1>Зала нагород</h1><p style="margin:0;max-width:65ch">Кристали ознак підвищують твоє звання. Значки отримуєш за особливі досягнення.</p></div></div>
+<div class="wrap sec">
+  <h2>Звання</h2>
+  <div class="ranks" id="ranks"></div>
+  <h2 style="margin-top:30px">Значки</h2>
+  <div class="badges" id="badges"></div>
+  <p style="margin-top:30px"><button class="btn soft" id="reset">Почати експедицію заново</button> <span id="resetMsg" style="color:var(--mute)"></span></p>
+</div>
+</section>
+</main>
+
+<style>
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(calc(100% + 40px));visibility:hidden;background:var(--sea2);color:#fff;padding:12px 18px;border-radius:16px;font-weight:800;z-index:50;box-shadow:0 8px 24px #0005;transition:transform .35s;max-width:calc(100% - 32px);display:flex;gap:10px;align-items:center}
+.toast.show{transform:translateX(-50%) translateY(0);visibility:visible}
+#fx{position:fixed;inset:0;pointer-events:none;z-index:60}
+footer{background:var(--sea2);color:#cfe7e8;padding:22px 0;font-size:14px}
+</style>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<canvas id="fx"></canvas>
+<footer><div class="wrap">Тренажер «Прикметник» для підготовки до НМТ, 11 клас. На основі теорії й презентації вчителя та тем тренувальних тестів zno.osvita.ua. Прогрес зберігається в цьому браузері.</div></footer>
+
+<script>
+{
+/* ---------- ISLANDS & TASKS ---------- */
+const G=['Якісний','Відносний','Присвійний'];
+const ICON={
+ eye:'<path d="M-34 0q34-36 68 0-34 36-68 0z" fill="#fff"/><circle r="13" fill="#083f4b"/><circle r="5" cx="4" cy="-4" fill="#fff"/>',
+ tower:'<path d="M-24 30v-26h-8l8-14h-4l6-26h8v10h8v-10h8l6 26h-4l8 14h-8v26z" fill="#fff"/><rect x="-6" y="12" width="12" height="18" rx="6" fill="#083f4b"/>',
+ tree:'<path d="M0-40l22 30h-10l16 24h-56l16-24h-10z" fill="#fff"/><rect x="-5" y="14" width="10" height="16" fill="#fff"/>',
+ wave:'<path d="M-36-6q9-12 18 0t18 0 18 0 18 0M-36 14q9-12 18 0t18 0 18 0 18 0" stroke="#fff" stroke-width="8" fill="none" stroke-linecap="round"/>',
+ quill:'<path d="M28-38c-26 6-44 30-50 66l8-6c6-18 18-30 32-36-12 0-20 6-26 12 6-18 20-30 36-36z" fill="#fff"/>',
+ pencil:'<g transform="rotate(-40)"><rect x="-10" y="-38" width="20" height="56" rx="3" fill="#fff"/><path d="M-10 18h20l-10 18z" fill="#ffdf9e"/><rect x="-10" y="-38" width="20" height="10" fill="#083f4b"/></g>',
+ castle:'<path d="M-34 30v-44h8v-8h8v8h8v-8h8v8h8v-8h8v8h8v-8h8v8h8v44z" fill="#fff"/><path d="M-8 30v-16a8 8 0 0 1 16 0v16z" fill="#083f4b"/><path d="M0-22v-22l14 6-14 6" fill="#fff"/>'
+};
+const ISL=[
+{id:'groups',name:'Острів Ознак',col:'#f5a524',ico:'eye',x:150,y:130,desc:'Якісні, відносні, присвійні та перехідні групи прикметників.',tasks:[
+ {t:'mc',k:'ch',q:'До якої групи за значенням належить прикметник у словосполученні «вовчий апетит»?',o:G,a:0,h:'Чи справді апетит належить вовкові? Це переносне значення.',e:'«Вовчий апетит» означає «дуже сильний апетит». Це переносне значення якості, тобто присвійно-якісний прикметник, що за значенням є якісним.'},
+ {t:'mc',k:'ch',q:'«вовча нора»',o:G,a:2,h:'Постав питання «чий?» і подумай, кому належить нора.',e:'Нора належить вовкові, тому прикметник присвійний (чия нора? — вовча).'},
+ {t:'mc',k:'ch',q:'«вовчі рукавиці»',o:G,a:1,h:'Рукавиці не належать вовкові. З чого вони зроблені?',e:'Рукавиці з вовчого хутра: це ознака за матеріалом, тобто присвійно-відносний прикметник, що за значенням є відносним.'},
+ {t:'mc',k:'ch',q:'«золоті руки»',o:G,a:0,h:'Руки не із золота. Яку якість людини описує вислів?',e:'«Золоті руки» означає «вмілі». Відносний прикметник набув переносного якісного значення (відносно-якісний).'},
+ {t:'mc',k:'ch',q:'«золотий перстень»',o:G,a:1,h:'Запитай «з чого?»',e:'Перстень із золота: ознака за матеріалом, тому прикметник відносний.'},
+ {t:'mc',k:'ch',q:'«Сергієва шапка»',o:G,a:2,h:'Питання «чий?»',e:'Шапка належить Сергієві: присвійний прикметник (суфікс -ев- у непрямій формі від Сергіїв).'},
+ {t:'mc',k:'ch',q:'«кислі ґрунти»',o:G,a:1,h:'Тут «кислий» — науковий термін, а не смак.',e:'«Кислі ґрунти» — ґрунти з кислотною реакцією. Якісний прикметник ужито як термін, у значенні відносного (якісно-відносний).'},
+ {t:'mc',k:'ch',q:'«лебедина пісня»',o:G,a:0,h:'Це фразеологізм: «останній твір, останній вияв таланту».',e:'У фразеологізмі «лебедина пісня» присвійний прикметник утратив значення належності й виражає якість (присвійно-якісний).'},
+ {t:'mc',k:'ch',q:'«шоколадна засмага»',o:G,a:0,h:'Засмага не з шоколаду. Що описує прикметник?',e:'«Шоколадна» тут означає колір (темно-коричнева), тобто якісну ознаку. Це відносно-якісний прикметник.'},
+ {t:'find',q:'Позначте всі прикметники, які в цих словосполученнях мають значення якісних (переносне значення або ознака, що сприймається чуттями).',items:['залізна воля','залізний міст','лисячий характер','лисяча нора','кам’яне серце','кам’яна стіна','холодний вітер','дерев’яний стіл'],ans:[0,2,4,6],h:'Шукай переносні значення й ознаки, які можна відчути. Таких словосполучень чотири.',e:'Якісні: залізна воля, лисячий характер, кам’яне серце (переносне значення) і холодний вітер (відчуваємо). Залізний міст, кам’яна стіна, дерев’яний стіл — відносні (матеріал), лисяча нора — присвійний.'},
+ {t:'mc',q:'Прикметником є виділене слово в реченні',o:['<u>Черговий</u> відчинив усі вікна.','Ми перевірили <u>черговий</u> звіт.','<u>Вчений</u> виступив на конференції.','Гості зібралися у <u>вітальні</u>.','<u>Поранений</u> попросив води.'],a:1,h:'Постав питання від слова в реченні: «хто?» чи «який?»',e:'«Черговий звіт» — який звіт? Це прикметник. В інших реченнях слова відповідають на питання «хто?» або «що?» і стали іменниками (субстантивація).'},
+ {t:'mc',q:'Якісним є прикметник у словосполученні',o:['дерев’яний стіл','мамина пісня','кам’яне серце','кам’яна стіна','залізний цвях'],a:2,h:'Шукай переносне значення.',e:'«Кам’яне серце» — «черстве, байдуже». Це переносне якісне значення. Решта — відносні (матеріал) або присвійний (мамина).'}
+]},
+{id:'degrees',name:'Вежа Ступенів',col:'#e8452c',ico:'tower',x:420,y:110,desc:'Прості й складені форми, чергування, суплетивні форми, типові помилки.',tasks:[
+ {t:'mc',q:'Форми ступенів порівняння можна утворити від усіх прикметників рядка',o:['кругленький, смачний, щирий','красивий, яскравий, лисий','широкий, гнідий, бадьорий','здоровенний, вигідний, злий','скромний, малий, солодкий'],a:4,h:'Виключи абсолютні ознаки, масті коней і слова із суфіксами міри.',e:'Д: скромніший, менший, солодший. «Кругленький» і «здоровенний» мають суфікси міри, «лисий» — абсолютна ознака, «гнідий» — масть коня.'},
+ {t:'mc',q:'Граматичну помилку допущено в рядку',o:['найвідоміші скульптури','більш цікавіший сюжет','тонший від паперу','найменш привабливі ціни','зрозуміліше пояснення'],a:1,h:'Шукай змішування простої та складеної форм.',e:'«Більш цікавіший» поєднує дві форми. Правильно: «цікавіший» або «більш цікавий».'},
+ {t:'mc',q:'Помилку у творенні ступенів порівняння прикметників допущено в рядку',o:['ближчий, більш гарячіший','добріший, найменш удалий','цікавіший, якнайдорожчий','вужчий, найменш потрібний','коротший, щонайкращий'],a:0,h:'Перевір кожну складену форму: чи немає поруч суфікса -іш-?',e:'«Більш гарячіший» — помилка. Правильно: «гарячіший» або «більш гарячий».'},
+ {t:'mc',q:'Помилку у творенні форми ступеня порівняння прикметника допущено в рядку',o:['якнайглибший, менш високий, найсолодший','солоніший, найбільш привабливий, щонайкороткий','найпотрібніший, найбільш гострий, менш смачний','найменш брудний, щонайкращий, більш доцільний','більш дотепний, найменш вдалий, найвідважніший'],a:1,h:'Частки що-, як- приєднуємо лише до простої форми найвищого ступеня.',e:'«Щонайкороткий» — помилка: що- додаємо до форми з най- і -ш-: «щонайкоротший».'},
+ {t:'mc',q:'Помилку у творенні ступеня порівняння допущено в реченні',o:['Нарешті настали найочікуваніші для кожного випускника дні, сповнені найприємніших вражень.','Студенти знають драму «Блакитна троянда» як найекстраординарніший і найпрекрасніший твір Лесі Українки.','Для мами взяли троянди, найніжніші з усіх, а для бабусі — найяскравіші хризантеми.','Що більш відповідальна людина, то більш складне її життя.','Найважливіші відкриття людства, як не дивно, є найменш очікуваними.'],a:1,h:'Деякі прикметники вже містять значення найвищої міри.',e:'«Прекрасний» і «екстраординарний» уже означають найвищу міру ознаки, тому форми «найпрекрасніший», «найекстраординарніший» вважаємо помилковими.'},
+ {t:'mc',q:'Граматичних помилок немає в реченні',o:['За молоденьким гаєм ріс більш старезний ліс.','Шлях через поле видався їм найбільш коротшим.','Для гостей чемпіонату приготували найкращі місця.','Цього разу відпочинок здався більш гарнішим.','Наступного року очікують холоднуватішого літа.'],a:2,h:'Перевір суфікси міри (-езн-, -уват-) і змішані форми.',e:'В: «найкращі» — правильна суплетивна форма. «Старезний» і «холоднуватий» не порівнюємо; «найбільш коротшим» і «більш гарнішим» — змішані форми.'},
+ {t:'mc',q:'Помилку у творенні форми ступеня порівняння прикметника допущено в реченні',o:['Перевага буде в того, хто має впевненіший вигляд і наводить більш переконливі аргументи.','Найбільш складне під час виступу — уміння давати найкомпетентніші відповіді.','Слухачів можуть захопити більш яскраві приклади, цікавіші, ніж у попередніх ораторів.','Найбільш вимогливіша публіка знається на предметі не гірше за доповідача.','Найефективніша форма підготовки — тренувальний виступ перед друзями.'],a:3,h:'Знайди «найбільш» поруч із суфіксом -іш-.',e:'«Найбільш вимогливіша» — змішані форми. Правильно: «найвимогливіша» або «найбільш вимоглива».'},
+ {t:'in',q:'Утворіть просту форму вищого ступеня.',w:'тонкий',a:['тонший'],h:'Суфікс -к- перед -ш- випадає.',e:'Тонкий — тонший: суфікс -к- випадає.'},
+ {t:'in',q:'Утворіть просту форму вищого ступеня.',w:'близький',a:['ближчий'],h:'Згадай сім прикметників із чергуванням з + ш → жч.',e:'Близький — ближчий: з + ш → жч.'},
+ {t:'in',q:'Утворіть просту форму вищого ступеня.',w:'високий',a:['вищий'],h:'с + ш дає інший звук.',e:'Високий — вищий: суфікс -ок- випадає, с + ш → щ.'},
+ {t:'in',q:'Утворіть просту форму вищого ступеня.',w:'легкий',a:['легший'],h:'Це одне з двох слів-винятків, де чергування НЕМАЄ.',e:'Легкий — легший (без чергування, як і довгий — довший).'},
+ {t:'in',q:'Утворіть просту форму вищого ступеня.',w:'поганий',a:['гірший'],h:'Форма утворюється від іншої основи.',e:'Поганий — гірший (суплетивна форма).'},
+ {t:'find',q:'Позначте всі НЕПРАВИЛЬНО утворені форми ступенів порівняння.',items:['товщий','давніший','більш солодший','рівніший','найкоротший','найбільш здібніший','щонайглибший','якнайвищий','кращий','найбільш дотепніший','самий найкращий','більш лисий','найпрекрасніший','вищий брата'],ans:[2,3,5,9,10,11,12,13],h:'Шукай змішані форми, слово «самий», абсолютні ознаки, «пре-» і неправильне керування. Помилок вісім.',e:'Помилки: більш солодший (→ солодший), рівніший і більш лисий (абсолютні ознаки), найбільш здібніший (→ найздібніший), найбільш дотепніший (→ найдотепніший), самий найкращий (→ найкращий), найпрекрасніший (прекрасний не порівнюємо), вищий брата (→ вищий за брата).'},
+ {t:'mc',q:'Ступенів порівняння НЕ має прикметник',o:['гнідий','темний','веселий','глибокий','теплий'],a:0,h:'Згадай масті коней.',e:'«Гнідий» — масть коня, такі прикметники ступенів порівняння не мають.'},
+ {t:'mc',q:'Правильно вжито форму прикметника в реченні',o:['Мій старіший брат працює лікарем.','Цей дуб старший за всі дерева в парку.','Старший лейтенант віддав наказ.','Він старіший за посадою.','Наша хата старша від сусідньої.'],a:2,h:'«Старший» — за становищем і в родині, «старіший» — за віком предмета.',e:'«Старший лейтенант» — за званням, тому «старший». Брат — старший; дуб і хата — старіші (за віком); за посадою — старший.'}
+]},
+{id:'poss',name:'Родовий Ліс',col:'#2fa84f',ico:'tree',x:690,y:140,desc:'Творення присвійних прикметників: -ин-, -їн-, -ів-, чергування.',tasks:[
+ {t:'in',q:'Утворіть присвійний прикметник чоловічого роду.',w:'Ольга',a:['ольжин'],h:'г перед -ин- чергується.',e:'Ольга — Ольжин: г → ж.'},
+ {t:'in',q:'Утворіть присвійний прикметник чоловічого роду.',w:'тітка',a:['тітчин'],h:'к перед -ин- чергується.',e:'Тітка — тітчин: к → ч.'},
+ {t:'in',q:'Утворіть присвійний прикметник чоловічого роду.',w:'Марія',a:['маріїн'],h:'Після голосного пишемо -їн-.',e:'Марія — Маріїн: після голосного -їн-.'},
+ {t:'in',q:'Утворіть присвійний прикметник чоловічого роду.',w:'Ілля',a:['іллів'],h:'Це виняток серед слів на -я.',e:'Ілля — Іллів (як і суддя — суддів), а не «Іллін».'},
+ {t:'in',q:'Утворіть присвійний прикметник чоловічого роду.',w:'Сергій',a:['сергіїв'],h:'Іменник ІІ відміни + -їв-.',e:'Сергій — Сергіїв (у жін. роді — Сергієва).'},
+ {t:'in',q:'Утворіть присвійний прикметник чоловічого роду.',w:'бабуся',a:['бабусин'],h:'Після м’якого приголосного пишемо -ин-.',e:'Бабуся — бабусин (не «бабусін»).'},
+ {t:'find',q:'Відшукайте неправильно утворені присвійні прикметники.',items:['Маріїна','Галин','Олегів','Миколів','невістчина','свекрушина','Танін','Андрієва','Ольжина','Федорова','Софієна','лікарева','Василів','Зоїна','Настіна','Інжин','школярева','Олексійова'],ans:[3,6,10,14,17],h:'Перевір відміну іменника й букву після м’якого приголосного. Помилок п’ять.',e:'Помилки: Миколів (→ Миколин), Танін (→ Танин), Софієна (→ Софіїна), Настіна (→ Настина), Олексійова (→ Олексієва).'},
+ {t:'mc',q:'НЕПРАВИЛЬНО утворено слово',o:['харчовий','критичний','роздрібний','бабусін','Софіїн'],a:3,h:'Після м’якого с пишемо -ин-.',e:'Правильно: «бабусин». «Софіїн» правильне: після голосного -їн-.'},
+ {t:'mc',q:'Правильно утворено обидва присвійні прикметники в рядку',o:['Ольгин, тітчин','Ольжин, тітчин','Ольжин, тіткин','Олжин, тітчин','Ольжин, тітчін'],a:1,h:'г → ж, к → ч, а суфікс -ин-.',e:'Ольга — Ольжин, тітка — тітчин.'},
+ {t:'mc',q:'НЕПРАВИЛЬНО утворено присвійний прикметник',o:['Ольжин','Іллів','Маріїн','Олексіїв','Галін'],a:4,h:'Галя закінчується на м’який приголосний + я.',e:'Правильно: «Галин». «Олексіїв» правильний: Олексій + -їв-.'}
+]},
+{id:'ends',name:'Долина Закінчень',col:'#3b82f6',ico:'wave',x:820,y:300,desc:'Тверда, м’яка група, -лиций, відмінкові форми.',tasks:[
+ {t:'mc',q:'Літеру и треба писати в усіх прикметникових закінченнях чоловічого роду в рядку',o:['усесвітн..й, галицьк..й, творч..й','тоненьк..й, мавпяч..й, освітн..й','летюч..й, ширш..й, продажн..й','чоловіч..й, товщ..й, порожн..й','довколишн..й, вогк..й, дочірн..й'],a:2,h:'Знайди в кожному рядку слово на -ній. У правильному рядку його немає.',e:'В: летючий, ширший, продажний. В інших рядках є м’яка група: усесвітній, освітній, порожній, довколишній, дочірній.'},
+ {t:'mc',q:'Закінчення -ий має прикметник, утворений від слова',o:['природа','дорога','вечір','зовні','завтра'],a:0,h:'Утвори прикметник від кожного слова й прислухайся до основи.',e:'Природа — природний (тверда група). Дорожній, вечірній, зовнішній, завтрашній — м’яка.'},
+ {t:'mc',q:'Закінчення -ий має прикметник, утворений від слова',o:['тепер','колись','субота','вечір','туман'],a:4,h:'Від прислівників і назв часу маємо -шній, -ній.',e:'Туман — туманний (тверда). Теперішній, колишній, суботній, вечірній — м’яка група.'},
+ {t:'mc',q:'М’яку групу має прикметник',o:['дружний','потужний','заможний','самобутній','зворотний'],a:3,h:'Шукай закінчення -ій.',e:'«Самобутній» — м’яка група. Решта — тверда.'},
+ {t:'in',q:'Поставте прикметник у потрібну форму: «серед (осінній) дня».',w:'осінній → ?',a:['осіннього'],h:'М’яка група, родовий відмінок.',e:'Серед осіннього дня (Р. в., м’яка група).'},
+ {t:'in',q:'Поставте прикметник у потрібну форму: «у (крайній) вікні».',w:'крайній → ?',a:['крайньому','крайнім'],h:'Місцевий відмінок середнього роду, м’яка група.',e:'У крайньому (крайнім) вікні.'},
+ {t:'in',q:'Поставте прикметник у потрібну форму: «біля (синій) книжки».',w:'синій → ?',a:['синьої'],h:'Родовий відмінок жіночого роду, м’яка група.',e:'Біля синьої книжки.'},
+ {t:'in',q:'Поставте прикметник у потрібну форму: «на (сестрин) капелюшкові».',w:'сестрин → ?',a:['сестриному','сестринім'],h:'Присвійні на -ин відмінюються за твердою групою.',e:'На сестриному (сестринім) капелюшкові — тверда група.'},
+ {t:'in',q:'Поставте прикметник у потрібну форму: «з (круглолиций) хлопцем».',w:'круглолиций → ?',a:['круглолицим'],h:'Орудний відмінок, окремий зразок -лиций.',e:'З круглолицим хлопцем.'},
+ {t:'find',q:'Знайдіть прикметники з помилками у відмінкових формах.',items:['природнього','самотньому','на безбарвнім','осінню','хатнього','білолицому','безкраєму','зовнішнього','гарному','дійового','дружньому','зворотнього','на раннім','заможньому','на білолицім'],ans:[0,5,6,11,13],h:'Перевір групу кожного слова в початковій формі. Помилок п’ять.',e:'Помилки: природнього (→ природного), білолицому (→ білолицьому), безкраєму (→ безкрайому), зворотнього (→ зворотного), заможньому (→ заможному). «Дружньому» правильне, якщо це «дружній».'}
+]},
+{id:'spell',name:'Скеля Правопису',col:'#8b5cf6',ico:'quill',x:150,y:390,desc:'Суфікси -ов-/-ев-/-єв-, -цьк-/-зьк-, дефіс, велика літера.',tasks:[
+ {t:'mc',q:'Суфікс -ов- (-ьов-, -йов-) треба писати в усіх прикметниках рядка',o:['груш..вий, ключ..вий, дуб..вий','пол..вий, плеч..вий, бо..вий','ситц..вий, грош..вий, бо..вий','алюміні..вий, кра..вий, дуб..вий','яблун..вий, ключ..вий, клен..вий'],a:1,h:'Знайди слова з наголосом на основі: у них -ев-, -єв-.',e:'Б: польовий, плечовий, бойовий (наголос на закінченні). В інших рядках є грушевий, ситцевий, алюмінієвий, яблуневий.'},
+ {t:'mc',q:'Суфікс -ев- (-єв-) треба писати в усіх прикметниках рядка',o:['груш..вий, ситц..вий, алюміні..вий','груш..вий, грош..вий, тополь..вий','ключ..вий, яблун..вий, гра..вий','дуб..вий, ситц..вий, тополь..вий','пол..вий, алюміні..вий, ситц..вий'],a:0,h:'Наголос у кожному слові має падати на основу.',e:'А: грушевий, ситцевий, алюмінієвий. В інших рядках є грошовий, ключовий, дубовий, польовий.'},
+ {t:'mc',q:'Помилку в написанні прикметника допущено в рядку',o:['празький','паризький','козацький','птаський','кременчуський'],a:4,h:'к + -ськ- дає -цьк-.',e:'Кременчук — кременчуцький (к + ськ → цьк).'},
+ {t:'mc',q:'Букву ц пишемо в суфіксі прикметника, утвореного від слова',o:['Прага','Черкаси','ткач','Париж','чех'],a:2,h:'Які приголосні перед -ськ- дають -цьк-?',e:'Ткач — ткацький (ч + ськ → цьк). Празький, черкаський, паризький, чеський.'},
+ {t:'mc',q:'Усі прикметники пишемо через дефіс у рядку',o:['темно/синій, науково/технічний, південно/західний','світло/зелений, сільсько/господарський, англо/український','червоно/жовтий, вічно/зелений, суспільно/політичний','загально/освітній, жовто/гарячий, кисло/солодкий','високо/освічений, лікувально/профілактичний, темно/червоний'],a:0,h:'Через дефіс: відтінки, рівноправні частини, сторони світу.',e:'А: темно-синій, науково-технічний, південно-західний. Разом пишемо сільськогосподарський, вічнозелений, загальноосвітній, високоосвічений.'},
+ {t:'mc',q:'Усі прикметники пишемо разом у рядку',o:['залізо/бетонний, сільсько/господарський, вічно/зелений','темно/синій, ліво/бережний, східно/європейський','науково/технічний, загально/освітній, високо/освічений','червоно/жовтий, залізо/бетонний, вічно/зелений','південно/західний, сільсько/господарський, ліво/бережний'],a:0,h:'Разом — коли одна частина залежить від іншої (утворені від словосполучення).',e:'А: залізобетонний, сільськогосподарський, вічнозелений. В інших рядках є темно-синій, науково-технічний, червоно-жовтий, південно-західний.'},
+ {t:'mc',q:'З великої літери треба писати прикметники в усіх словосполученнях рядка',o:['(ш)евченкові поезії, (м)арійчина хустка, (ф)ранкова драма','(а)хіллесова п’ята, (о)льжин зошит, (ф)ранкова драма','(ш)евченківські традиції, (м)аріїн лист, (с)ергіїв брат','(п)рокрустове ложе, (т)арасова книжка, (н)обелівська премія','(ф)ранківські мотиви, (і)ллів велосипед, (о)льжин зошит'],a:0,h:'З великої: присвійні на -ів, -ин від імен. З малої: на -ськ- і у фразеологізмах.',e:'А: Шевченкові, Марійчина, Франкова. Ахіллесова п’ята, прокрустове ложе — фразеологізми (з малої); шевченківські, франківські — з малої.'},
+ {t:'find',q:'Позначте всі прикметники, які пишемо через дефіс.',items:['темно/синій','вічно/зелений','англо/український','залізо/бетонний','кисло/солодкий','ліво/бережний','суспільно/політичний','загально/освітній'],ans:[0,2,4,6],h:'Відтінки кольору й смаку та рівноправні частини. Таких чотири.',e:'Через дефіс: темно-синій, англо-український, кисло-солодкий, суспільно-політичний. Разом: вічнозелений, залізобетонний, лівобережний, загальноосвітній.'},
+ {t:'in',q:'Утворіть прикметник із суфіксом -ськ- (-цьк-, -зьк-).',w:'Прага',a:['празький'],h:'г + ськ → ?',e:'Прага — празький: г + ськ → зьк.'},
+ {t:'in',q:'Утворіть прикметник із суфіксом -ськ- (-цьк-, -зьк-).',w:'козак',a:['козацький'],h:'к + ськ → ?',e:'Козак — козацький: к + ськ → цьк.'}
+]},
+{id:'edit',name:'Майстерня Редактора',col:'#ec4899',ico:'pencil',x:475,y:420,desc:'Редагування речень: виправ виділене словосполучення.',tasks:[
+ {t:'fix',s:'Шлях через ліс виявився [найбільш коротшим].',a:['найкоротшим','найбільш коротким'],h:'Залиш одну форму: просту або складену.',e:'Правильно: «найкоротшим» або «найбільш коротким». Змішувати форми не можна.'},
+ {t:'fix',s:'Мій молодший брат уже [вищий батька].',a:['вищий за батька','вищий від батька','вищий, ніж батько','вищий ніж батько'],h:'Після вищого ступеня потрібен прийменник або сполучник.',e:'Правильно: «вищий за батька», «вищий від батька», «вищий, ніж батько».'},
+ {t:'fix',s:'Це [самий цікавий] розділ підручника.',a:['найцікавіший','найбільш цікавий'],h:'Слово «самий» для найвищого ступеня — русизм.',e:'Правильно: «найцікавіший» або «найбільш цікавий».'},
+ {t:'fix',s:'Підпишіть роботу на [зворотньому] боці аркуша.',a:['зворотному','зворотнім'],h:'«Зворотний» — тверда група.',e:'Правильно: «на зворотному боці» (тверда група, як і природний, заможний).'},
+ {t:'fix',s:'Ми довго йшли [безкраєм] степом.',a:['безкраїм'],h:'Орудний відмінок прикметника «безкраїй».',e:'Правильно: «безкраїм степом» (основа на й: безкраїй — безкраїм).'},
+ {t:'fix',s:'На парті лежав [Миколів] зошит.',a:['миколин'],h:'Микола — іменник І відміни.',e:'Правильно: «Миколин зошит»: іменники на -а отримують суфікс -ин-.'},
+ {t:'fix',s:'Учора на подвір’ї стояв [Іллін] велосипед.',a:['іллів'],h:'Ілля — виняток.',e:'Правильно: «Іллів велосипед» (як суддя — суддів).'},
+ {t:'fix',s:'Він виявився [більш здібнішим] за однокласників.',a:['здібнішим','більш здібним'],h:'Одна форма, не дві.',e:'Правильно: «здібнішим» або «більш здібним».'},
+ {t:'fix',s:'Учителька розмовляла з [білолицою] дівчинкою.',a:['білолицьою'],h:'Прикметники на -лиций мають особливий зразок: -цьою.',e:'Правильно: «з білолицьою дівчинкою».'},
+ {t:'fix',s:'Вода в цьому озері [найбільш чистіша].',a:['найчистіша','найбільш чиста'],h:'Знову змішані форми.',e:'Правильно: «найчистіша» або «найбільш чиста».'},
+ {t:'mc',q:'Оберіть речення, відредаговане правильно.',o:['Цей шлях найбільш коротший.','Цей шлях коротший від того.','Цей шлях коротший того.','Цей шлях самий короткий.','Цей шлях більш коротший.'],a:1,h:'Перевір і форму, і керування.',e:'«Коротший від того» — правильна проста форма з прийменником. Інші речення містять помилки.'},
+ {t:'mc',q:'Оберіть речення без помилки.',o:['Біля природнього парку збудували школу.','Сусідка завжди була дружньою до нас.','Мама купила самий дорогий торт.','Сьогодні найбільш холодніший день.','У Танін зошиті немає помилок.'],a:1,h:'«Дружній» (приязний) — м’яка група.',e:'«Дружньою» від «дружній» (приязний) — правильно. Інші: природного, найдорожчий, найхолодніший, Таниному.'}
+]},
+{id:'boss',name:'Цитадель Безбарвника',col:'#6b7280',boss:1,ico:'castle',x:790,y:470,desc:'Фінальний бій: 15 тестів у форматі НМТ з усієї теми. +20 кристалів за відповідь.',tasks:[
+ {t:'mc',q:'Якісним є прикметник у словосполученні',o:['золота каблучка','мамина казка','золоте серце','земляний вал','вчорашній день'],a:2,h:'Переносне значення.',e:'«Золоте серце» — «добре». Переносне значення якості.'},
+ {t:'mc',q:'Правильно утворено форму вищого ступеня прикметника «дорогий»',o:['дорогіший','дорожчий','дорожший','більш дорожчий','дорогший'],a:1,h:'Одне з семи слів із чергуванням.',e:'Дорогий — дорожчий: г + ш → жч.'},
+ {t:'mc',q:'М’яку групу мають усі прикметники рядка',o:['літній, синій, безкраїй','дружний, ранній, крайній','зворотний, вечірній, синій','потужний, тутешній, літній','природний, осінній, крайній'],a:0,h:'У кожному слові має бути -ій, -їй.',e:'А: літній, синій, безкраїй. Дружний, зворотний, потужний, природний — тверда група.'},
+ {t:'mc',q:'Помилку у творенні ступеня порівняння допущено в рядку',o:['найрозумніший','якнайшвидший','самий найкращий','менш вдалий','найбільш потрібний'],a:2,h:'«Самий» — підозріле слово.',e:'«Самий найкращий» — помилка. Правильно: «найкращий».'},
+ {t:'mc',q:'Через дефіс пишемо прикметник',o:['вічно/зелений','залізо/бетонний','жовто/гарячий','ліво/бережний','загально/освітній'],a:2,h:'Відтінок кольору.',e:'Жовто-гарячий — відтінок кольору. Інші пишемо разом.'},
+ {t:'mc',q:'Букву ц пишемо в суфіксі прикметника, утвореного від слова',o:['Прага','Черкаси','козак','Кавказ','птах'],a:2,h:'к + ськ → ?',e:'Козак — козацький.'},
+ {t:'mc',q:'Ступенів порівняння НЕ має прикметник',o:['вороний','світлий','щедрий','добрий','високий'],a:0,h:'Масть коня.',e:'«Вороний» — масть коня.'},
+ {t:'mc',q:'Граматично правильним є словосполучення',o:['добріший нього','вищий за брата','сильніший однокласника','дужчий Максима','розумніший сестри'],a:1,h:'Після вищого ступеня потрібен прийменник за, від або сполучник ніж.',e:'«Вищий за брата» — правильно. В інших бракує прийменника.'},
+ {t:'mc',q:'Закінчення -ій має прикметник, утворений від слова',o:['вечір','природа','туман','ліс','пісок'],a:0,h:'Назви часу дають м’яку групу.',e:'Вечір — вечірній. Інші: природний, туманний, лісний/лісовий, піщаний.'},
+ {t:'mc',q:'Прикметник ужито в переносному значенні в словосполученні',o:['срібна ложка','золоті руки','скляна ваза','шовкова сукня','мідний дріт'],a:1,h:'Руки не з металу.',e:'«Золоті руки» — вмілі; решта — відносні прикметники (матеріал).'},
+ {t:'mc',q:'Складену форму вищого ступеня має прикметник у рядку',o:['найбільш вдалий','більш вдалий','вдаліший','найвдаліший','якнайвдаліший'],a:1,h:'Вищий ступінь + слово «більш» або «менш».',e:'«Більш вдалий» — складена форма вищого ступеня. «Найбільш вдалий» — складена форма найвищого.'},
+ {t:'mc',q:'НЕПРАВИЛЬНО утворено присвійний прикметник',o:['Зоїн','суддів','Настин','Олегів','Танін'],a:4,h:'Після м’якого н — який суфікс?',e:'Правильно: «Танин».'},
+ {t:'mc',q:'З малої літери пишемо прикметник у словосполученні',o:['(ш)евченківські традиції','(ф)ранкові вірші','(м)аріїн лист','(о)льжин зошит','(н)обелівська премія'],a:0,h:'Суфікс -ськ- зі значенням «властивий».',e:'«Шевченківські традиції» — з малої. Нобелівська премія — частина назви, з великої.'},
+ {t:'mc',q:'Помилку у відмінковій формі прикметника допущено в рядку',o:['у крайньому вікні','на сестриному столі','біля синьої книжки','з природнім явищем','серед осіннього дня'],a:3,h:'Яка група в «природний»?',e:'Правильно: «з природним явищем» (тверда група).'},
+ {t:'mc',q:'Суфікс -ев- пишемо в прикметнику',o:['груш..вий','грош..вий','дуб..вий','бо..вий','пол..вий'],a:0,h:'Наголос на основі.',e:'ГрУшевий: наголос на основі, після шиплячого — -ев-.'}
+]}
+];
+
+/* ---------- STATE ---------- */
+const KEY='chromator-prykm-v1';
+let S={xp:0,combo:0,best:{},badges:[],seen:[]};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)S=Object.assign(S,s)}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=s=>document.querySelector(s);
+const RANKS=[[0,'Учень-мандрівник','🜂'],[120,'Шукач Ознак','◆'],[300,'Знавець Барв','✦'],[550,'Хранитель Веселки','✸'],[800,'Магістр Прикметника','♛']];
+const BADGES=[
+ {id:'first',n:'Перший кристал',d:'Дай першу правильну відповідь',c:'#36b5e0'},
+ {id:'combo',n:'Комбо ×5',d:'5 правильних відповідей поспіль',c:'#ff5a36'},
+ {id:'nohint',n:'Сам собі підказка',d:'Пройди острів без жодної підказки',c:'#f5a524'},
+ {id:'theory',n:'Теоретик',d:'Прочитай усі шість сувоїв теорії',c:'#2fa84f'},
+ {id:'degrees',n:'Майстер ступенів',d:'Три зірки у Вежі Ступенів',c:'#e8452c'},
+ {id:'editor',n:'Редактор',d:'Дві зірки й більше в Майстерні Редактора',c:'#ec4899'},
+ {id:'colors',n:'Повелитель барв',d:'Пройди всі шість островів',c:'#8b5cf6'},
+ {id:'boss',n:'Переможець Безбарвника',d:'75% і більше у фінальному бою',c:'#0d5868'}
+];
+const badgeSvg=c=>`<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M30 6h14l6 22-14 4zM70 6H56l-6 22 14 4z" fill="${c}" opacity=".7"/><circle cx="50" cy="60" r="32" fill="${c}"/><circle cx="50" cy="60" r="24" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4"/><path d="M50 42l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z" fill="#fff"/></svg>`;
+
+function rank(){let r=RANKS[0];for(const x of RANKS)if(S.xp>=x[0])r=x;return r}
+function toast(html){const t=$('#toast');t.innerHTML=html;t.classList.add('show');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('show'),2800)}
+function award(id){if(S.badges.includes(id))return;S.badges.push(id);save();const b=BADGES.find(b=>b.id===id);setTimeout(()=>toast(`<span style="width:34px;display:inline-block">${badgeSvg(b.c)}</span>Новий значок: ${b.n}`),600);confetti()}
+function addXp(n){const before=rank()[1];S.xp+=n;save();hud();const r=rank();if(r[1]!==before)setTimeout(()=>toast(`${r[2]} Нове звання: ${r[1]}!`),900)}
+function hud(){$('#xp').textContent=S.xp;const r=rank();$('#rankName').textContent=r[1];$('#rankIco').textContent=r[2]}
+const stars=n=>'★'.repeat(n)+'<i>'+'★'.repeat(3-n)+'</i>';
+const done=i=>!!S.best[ISL[i].id];
+
+/* ---------- MAP ---------- */
+const BLOB='M-95,10 C-100,-32 -52,-58 -10,-52 C32,-64 90,-42 97,-5 C105,32 62,58 15,55 C-32,62 -90,48 -95,10Z';
+function islandSvg(I,i){const g=I.boss?!(S.best.boss&&S.best.boss.pct>=50):!done(i);
+ return `<g class="isl ${g?'gray':''}" data-i="${i}" tabindex="0" role="button" aria-label="${I.name}" transform="translate(${I.x},${I.y})">
+ <ellipse cx="0" cy="58" rx="100" ry="14" fill="#06323c" opacity=".35"/>
+ <g class="land"><path d="${BLOB}" transform="scale(1.14)" fill="#ffdf9e"/><path d="${BLOB}" fill="${I.boss&&!g?'url(#rb)':I.col}"/>
+ <g transform="translate(0,-8) scale(.9)">${ICON[I.ico]}</g></g>
+ <text text-anchor="middle" y="96">${I.name}</text></g>`}
+function drawMap(){
+ const path=ISL.map(I=>`${I.x},${I.y}`).join(' L');
+ $('#map').innerHTML=`<defs><linearGradient id="sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#127287"/><stop offset="1" stop-color="#0b4f5e"/></linearGradient>
+ <linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#ff5a36"/><stop offset=".25" stop-color="#f5a524"/><stop offset=".5" stop-color="#2fa84f"/><stop offset=".75" stop-color="#3b82f6"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+ <rect width="1000" height="600" rx="28" fill="url(#sea)"/>
+ ${[80,190,300,520].map((y,k)=>`<path d="M${40+k*60} ${y}q15-10 30 0t30 0" stroke="#ffffff40" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M${640-k*50} ${y+40}q15-10 30 0t30 0" stroke="#ffffff30" stroke-width="4" fill="none" stroke-linecap="round"/>`).join('')}
+ <path d="M${path}" fill="none" stroke="#ffdf9e" stroke-width="5" stroke-dasharray="2 16" stroke-linecap="round" opacity=".8"/>
+ <g transform="translate(930,70)"><circle r="40" fill="#ffffff18"/><path d="M0-34l8 34-8 34-8-34z" fill="#ff5a36"/><path d="M-34 0l34-8 34 8-34 8z" fill="#ffdf9e"/><circle r="5" fill="#fff"/></g>
+ <path d="M60 560q60-60 120 0" stroke="#ffdf9e" stroke-width="0" fill="none"/>
+ ${ISL.map(islandSvg).join('')}`;
+ $('#map').querySelectorAll('.isl').forEach(g=>{g.onclick=()=>start(+g.dataset.i);g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();start(+g.dataset.i)}}});
+ $('#cards').innerHTML=ISL.map((I,i)=>{const b=S.best[I.id];const g=I.boss?!(b&&b.pct>=50):!b;
+  return `<button class="icard ${g?'gray':''}" data-i="${i}"><div class="art" style="background:${I.boss&&!g?'linear-gradient(90deg,#ff5a36,#f5a524,#2fa84f,#3b82f6,#8b5cf6)':I.col}"><svg width="110" height="100" viewBox="-55 -50 110 100" aria-hidden="true">${ICON[I.ico]}</svg></div>
+  <div class="body"><h3>${i+1}. ${I.name}</h3><p>${I.desc}</p><div class="meta"><span class="stars">${stars(b?b.stars:0)}</span><span>${b?b.pct+'%':I.tasks.length+' завдань'}</span></div></div></button>`}).join('');
+ $('#cards').querySelectorAll('.icard').forEach(c=>c.onclick=()=>start(+c.dataset.i));
+}
+
+/* ---------- QUIZ ---------- */
+let R=null;
+const L='АБВГД';
+const norm=s=>s.toLowerCase().replace(/[’'ʼ`´]/g,"'").replace(/[«»".!?]/g,'').replace(/\s+/g,' ').replace(/\s,/g,',').trim();
+function start(i){const I=ISL[i];R={i,I,n:0,ok:0,hintAll:0,earned:0,hint:false,answered:false,sel:new Set()};
+ $('#qhead').style.background=I.boss?'#3a4046':I.col;
+ $('#qicon').innerHTML=`<svg width="64" height="64" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="48" fill="#ffffff2a"/><g transform="scale(.8)">${ICON[I.ico]}</g></svg>`;
+ $('#qtitle').textContent=I.name;show('quiz');renderTask();scrollTo(0,0)}
+function typeLabel(t){return t.t==='mc'?(t.k==='ch'?'Практика · визнач групу':'Тест НМТ'):t.t==='in'?'Практика · утвори форму':t.t==='find'?'Пошук помилок':'Редагування'}
+function renderTask(){
+ const t=R.I.tasks[R.n];R.hint=false;R.answered=false;R.sel=new Set();
+ $('#qsub').textContent=`Завдання ${R.n+1} з ${R.I.tasks.length} · правильних: ${R.ok}`;
+ $('#qbar').style.width=(R.n/R.I.tasks.length*100)+'%';
+ let h=`<span class="tag">${typeLabel(t)}</span>`;
+ if(t.t==='mc'){h+=`<div class="${t.k==='ch'?'chips':''}"><p class="q">${t.k==='ch'&&!t.q.startsWith('До')?'До якої групи за значенням належить прикметник? '+t.q:t.q}</p><div class="opts">${t.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${L[j]}</span><span>${o}</span></button>`).join('')}</div></div>`}
+ if(t.t==='in'){h+=`<p class="q">${t.q}</p><div class="big">${t.w}</div><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Впиши відповідь">`}
+ if(t.t==='fix'){h+=`<p class="q">Знайди помилку у виділеному фрагменті та впиши виправлений варіант.</p><p class="sent">${t.s.replace(/\[(.+?)\]/,'<mark>$1</mark>')}</p><input class="inp" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Виправлений фрагмент">`}
+ if(t.t==='find'){h+=`<p class="q">${t.q}</p><div class="words">${t.items.map((w,j)=>`<button class="w" data-j="${j}" aria-pressed="false">${w}</button>`).join('')}</div>`}
+ h+=`<div id="hint"></div><div class="row" id="ctrl"><button class="btn soft" id="hbtn">Підказка (−5 кристалів)</button>${t.t!=='mc'?'<button class="btn" id="chk">Перевірити</button>':''}</div><div id="fb"></div>`;
+ const c=$('#qcard');c.innerHTML=h;
+ $('#hbtn').onclick=()=>{if(R.hint||R.answered)return;R.hint=true;R.hintAll++;$('#hint').innerHTML=`<div class="hintbox"><b>Підказка:</b> ${t.h}</div>`;$('#hbtn').disabled=true};
+ if(t.t==='mc')c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>check(+b.dataset.j));
+ if(t.t==='find')c.querySelectorAll('.w').forEach(b=>b.onclick=()=>{if(R.answered)return;const j=+b.dataset.j;R.sel.has(j)?R.sel.delete(j):R.sel.add(j);b.classList.toggle('sel');b.setAttribute('aria-pressed',R.sel.has(j))});
+ if($('#chk'))$('#chk').onclick=()=>check();
+ const inp=$('#ans');if(inp){inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();R.answered?next():check()}};if(matchMedia('(pointer:fine)').matches)inp.focus()}
+}
+function check(j){
+ if(R.answered)return;const t=R.I.tasks[R.n];let ok=false,right='';
+ if(t.t==='mc'){ok=j===t.a;const bs=$('#qcard').querySelectorAll('.opt');bs.forEach(b=>b.disabled=true);bs[t.a].classList.add('ok');if(!ok)bs[j].classList.add('no');right=`${t.k==='ch'?'':L[t.a]+' — '}${t.o[t.a]}`}
+ if(t.t==='in'||t.t==='fix'){const v=norm($('#ans').value);if(!v){$('#ans').focus();return}ok=t.a.some(a=>norm(a)===v);$('#ans').disabled=true;right=t.a.slice(0,2).join(' або ')}
+ if(t.t==='find'){if(!R.sel.size){toast('Познач хоча б одне слово');return}const A=new Set(t.ans);ok=A.size===R.sel.size&&[...A].every(x=>R.sel.has(x));
+  $('#qcard').querySelectorAll('.w').forEach(b=>{const k=+b.dataset.j;b.classList.remove('sel');if(A.has(k)&&R.sel.has(k))b.classList.add('hit');else if(A.has(k))b.classList.add('miss');else if(R.sel.has(k))b.classList.add('false')});
+  right=t.ans.map(k=>t.items[k]).join(', ')}
+ R.answered=true;
+ let pts=0,extra='';
+ if(ok){R.ok++;pts=(R.I.boss?20:10)/(R.hint?2:1);S.combo++;if(S.combo%5===0){pts+=15;extra=`<p class="combo">Комбо ×${S.combo}! +15 бонусних кристалів</p>`;award('combo')}award('first')}else S.combo=0;
+ R.earned+=pts;if(pts)addXp(pts);else save();
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'no'}"><h3>${ok?'Правильно! +'+pts+' кристалів':'Ще не так'}</h3>${extra}${ok?'':`<p><b>Правильна відповідь:</b> ${right}</p>`}${t.t==='find'&&!ok?'<p style="font-size:14px">Зелені: знайдено правильно; жовта пунктирна рамка: пропущено; закреслені: позначено зайве.</p>':''}<p><b>Пояснення:</b> ${t.e}</p></div>`;
+ $('#ctrl').innerHTML=`<button class="btn" id="nx">${R.n+1<R.I.tasks.length?'Далі':'Завершити острів'}</button>`;
+ $('#nx').onclick=next;$('#nx').focus({preventScroll:true});
+ $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+function next(){R.n++;if(R.n<R.I.tasks.length){renderTask();$('#qcard').scrollIntoView({behavior:'smooth',block:'start'})}else finish()}
+function finish(){
+ const tot=R.I.tasks.length,pct=Math.round(R.ok/tot*100),st=pct>=90?3:pct>=75?2:pct>=50?1:0;
+ const prev=S.best[R.I.id];const first=!prev;
+ if(!prev||pct>prev.pct)S.best[R.I.id]={pct,stars:st};save();
+ $('#qbar').style.width='100%';
+ if(R.hintAll===0&&!R.I.boss&&pct>=50)award('nohint');
+ if(R.I.id==='degrees'&&st===3)award('degrees');
+ if(R.I.id==='edit'&&st>=2)award('editor');
+ if(R.I.boss&&pct>=75)award('boss');
+ if(ISL.slice(0,6).every((_,i)=>done(i)))award('colors');
+ const msg=R.I.boss?(pct>=50?'Цитадель упала! Безбарвник утікає, а Країна Ознак сяє всіма кольорами.':'Безбарвник поки що тримається. Повтори теорію і спробуй ще раз: потрібно щонайменше 50%.'):(first?`Острів «${R.I.name}» знову кольоровий!`:'Острів пройдено ще раз.');
+ $('#qsub').textContent=`Результат: ${R.ok} з ${tot}`;
+ $('#qcard').innerHTML=`<div class="res">${R.I.boss&&pct<50?villain(120):`<svg width="120" height="110" viewBox="-60 -55 120 110" aria-hidden="true"><path d="${BLOB}" transform="scale(.55)" fill="${R.I.col}"/><g transform="scale(.6) translate(0,-6)">${ICON[R.I.ico]}</g></svg>`}
+ <div class="score">${pct}%</div><div class="stars">${stars(st)}</div><h2 style="margin-top:12px">${msg}</h2>
+ <p>Зароблено кристалів: <b>${R.earned}</b>. Використано підказок: ${R.hintAll}.</p>
+ <div class="row" style="justify-content:center"><button class="btn" id="again">Пройти ще раз</button><button class="btn ghost" id="tomap">До мапи</button></div></div>`;
+ $('#again').onclick=()=>start(R.i);$('#tomap').onclick=()=>{location.hash='map';route()};
+ if(pct>=50)confetti();
+}
+const villain=s=>`<svg width="${s}" height="${s}" viewBox="0 0 100 100" aria-hidden="true"><path d="M20 62c-12 0-14-20 0-22-2-16 18-24 28-12 6-14 30-12 30 6 14 0 16 22 2 26 0 10-10 14-18 10-6 8-22 8-26 0-8 4-18 0-16-8z" fill="#9aa3a8"/><ellipse cx="40" cy="52" rx="7" ry="5" fill="#fff"/><ellipse cx="62" cy="52" rx="7" ry="5" fill="#fff"/><circle cx="42" cy="53" r="3" fill="#2a2f33"/><circle cx="64" cy="53" r="3" fill="#2a2f33"/><path d="M42 64q10 -6 20 0" stroke="#2a2f33" stroke-width="3" fill="none"/></svg>`;
+
+/* ---------- AWARDS ---------- */
+function drawAwards(){
+ const r=rank();
+ $('#ranks').innerHTML=RANKS.map((x,k)=>{const nx=RANKS[k+1]?RANKS[k+1][0]:x[0]+200;const p=Math.max(0,Math.min(100,(S.xp-x[0])/(nx-x[0])*100));
+  return `<div class="rk ${x===r?'cur':''}"><span>${x[2]} ${x[1]}</span><span class="t"><i style="width:${p}%"></i></span><span>від ${x[0]}</span></div>`}).join('');
+ $('#badges').innerHTML=BADGES.map(b=>`<div class="bd ${S.badges.includes(b.id)?'':'off'}">${badgeSvg(b.c)}<h3>${b.n}</h3><p>${b.d}</p></div>`).join('');
+}
+
+/* ---------- THEORY SEEN ---------- */
+const io=new IntersectionObserver(es=>{for(const e of es)if(e.isIntersecting){const id=e.target.dataset.seen;if(!S.seen.includes(id)){S.seen.push(id);save();if(S.seen.length>=6)award('theory')}}},{threshold:.35});
+document.querySelectorAll('[data-seen]').forEach(el=>io.observe(el));
+document.querySelectorAll('[data-t]').forEach(a=>a.onclick=e=>{e.preventDefault();document.querySelector(a.getAttribute('href')).scrollIntoView({behavior:'smooth'})});
+
+/* ---------- ROUTING ---------- */
+function show(v){document.querySelectorAll('.view').forEach(s=>s.hidden=s.id!=='v-'+v);document.querySelectorAll('.nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
+function route(){const h=location.hash.slice(1);const v=['theory','awards'].includes(h)?h:'map';if(v==='map')drawMap();if(v==='awards')drawAwards();show(v);scrollTo(0,0)}
+addEventListener('hashchange',route);
+$('#quit').onclick=()=>{if(location.hash==='#map'||!location.hash)route();else location.hash='map'};
+$('#goFirst').onclick=()=>start(0);
+$('#toMap2').onclick=()=>{location.hash='map'};
+let armed=false;
+$('#reset').onclick=()=>{if(!armed){armed=true;$('#reset').textContent='Так, стерти весь прогрес';$('#resetMsg').textContent='Натисни ще раз для підтвердження';return}
+ S={xp:0,combo:0,best:{},badges:[],seen:[]};save();armed=false;$('#reset').textContent='Почати експедицію заново';$('#resetMsg').textContent='Прогрес скинуто.';hud();drawAwards()};
+
+/* ---------- CONFETTI ---------- */
+const cv=$('#fx'),cx=cv.getContext('2d');let parts=[],raf=0;
+function confetti(){if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cv.width=innerWidth;cv.height=innerHeight;
+ const cols=['#ff5a36','#f5a524','#2fa84f','#3b82f6','#8b5cf6','#ec4899','#7de3ff'];
+ for(let k=0;k<120;k++)parts.push({x:innerWidth/2,y:innerHeight*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*12-4,r:Math.random()*6+4,c:cols[k%7],a:Math.random()*6,life:120});
+ if(!raf)tick()}
+function tick(){cx.clearRect(0,0,cv.width,cv.height);parts=parts.filter(p=>p.life-->0);for(const p of parts){p.vy+=.35;p.x+=p.vx;p.y+=p.vy;p.a+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-p.r/2,-p.r/4,p.r,p.r/2);cx.restore()}
+ raf=parts.length?requestAnimationFrame(tick):(cx.clearRect(0,0,cv.width,cv.height),0)}
+
+hud();route();
+}
+</script>
+</body>
+</html>
